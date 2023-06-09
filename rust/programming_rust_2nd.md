@@ -12,6 +12,7 @@
 >   rustup update
 
 
+-----
 ## 1. Systems Programmers Can Have Nice Things
 - 속도, 병렬성, 보안
 - 미정의 동작
@@ -40,6 +41,7 @@
     + trait, generic, fundamental types
 
 
+-----
 ## 2. A Tour of Rust
 
 ### rustup and Cargo
@@ -147,6 +149,7 @@
 - `regex` crate: 
 
 
+-----
 ## 3. Fundamental Types
 - 타입 중심 설계
     + 단순함과 비용사이의 균형 <- 적합한 데이터 표현 선택
@@ -297,6 +300,7 @@
 ### Beyond the Basics
 
 
+-----
 ## 4. Ownership and Moves
 - 메모리 관리에 대한 기대
     + 할당된 메모리가 원하는 시점에 지체없이 해제되어 메모리 사용량을 통제
@@ -384,6 +388,7 @@
     + Weak는 Reference Count를 증가시키지 않는다. 따라서 참조시 실패할 가능성이 있으며 upgrade시 `Option<Rc<T>`로 변환된다.
 
 
+-----
 ## 5. References
 - `Box<T>` 힙포인터, `String`/`Vec` 값 내부의 포인터는 모두 소유권을 갖는 포인터이다.
 - 레퍼런스는 소유권을 갖지 않는 포인터 타입이다.
@@ -553,6 +558,7 @@ struct S<'a, 'b> {
     + 러스트는 스레드 안정성을 이해하고 어느 정도 높은 수준의 아키텍처를 설계하도록 요구한다.
 
 
+-----
 ## 6. Expressions
 
 ### An Expression Language
@@ -561,7 +567,89 @@ struct S<'a, 'b> {
     + `let a = if cond {1} else {10}`같은 표현이 가능하므로 삼항연산자가 필요없다.
  
 ### Precedence and Associativity
+
 ![expression_precedences](rust_expression_precedences.png)
+
+ Expression type            | Example                                       | Related traits
+ -------------------------- | --------------------------------------------- | ----------------
+ Array literal              | `[1, 2, 3]`                                   | -
+ Repeat array literal       | `[0; 50]`                                     | -
+ Tuple                      | `(6, "crullers")`                             | -
+ -----                      | -----                                         | -----
+ Grouping                   | `(2 + 2)`                                     | -
+ Block                      | `{ f(); g() }`                                | -
+ Control flow expressions   | `if ok { f() }`                               | -
+ ^                          | `if ok { 1 } else { 0 }`                      | -
+ ^                          | `if let Some(x) = f() { x } else { 0 }`       | -
+ ^                          | `match x { None => 0, _ => 1 }`               | -
+ ^                          | `for v in e { f(v); }`                        | `std::iter::IntoIterator`
+ ^                          | `while ok { ok = f(); }`                      | -
+ ^                          | `while let Some(x) = it.next() { f(x); }`     | -
+ ^                          | `loop { next_event(); }`                      | -
+ ^                          | `break`                                       | -
+ ^                          | `continue`                                    | -
+ ^                          | `return 0`                                    | -
+ Macro invocation           | `println!("ok")`                              | -
+ Path                       | `std::f64::consts::PI`                        | -
+ -----                      | -----                                         | -----
+ Struct literal             | `Point {x: 0, y: 0}`                          | -
+ Tuple field access         | `pair.0`                                      | Deref, DerefMut
+ Struct field access        | `point.x`                                     | Deref, DerefMut
+ Method call                | `point.translate(50, 50)`                     | Deref, DerefMut
+ Function call              | `stdin()`                                     | `Fn(Arg0, ...) -> T`, `FnMut(Arg0, ...) -> T`, `FnOnce(Arg0, ...) -> T`
+ Index                      | `arr[0]`                                      | Index, IndexMut, Deref, DerefMut
+ Error check                | `create_dir("tmp")?`                          | -
+ -----                      | -----                                         | -----
+ Logical/bitwise NOT        | `!ok`                                         | Not
+ Negation                   | `-num`                                        | Neg
+ Dereference                | `*ptr`                                        | Deref, DerefMut
+ Borrow                     | `&val`                                        | -
+ -----                      | -----                                         | -----
+ Type cast                  | `x as u32`                                    | -
+ -----                      | -----                                         | -----
+ Multiplication             | `n * 2`                                       | Mul
+ Division                   | `n / 2`                                       | Div
+ Remainder (modulus)        | `n % 2`                                       | Rem
+ -----                      | -----                                         | -----
+ Addition                   | `n + 1`                                       | Add
+ Subtraction                | `n - 1`                                       | Sub
+ -----                      | -----                                         | -----
+ Left shift                 | `n << 1`                                      | Shl
+ Right shift                | `n >> 1`                                      | Shr
+ -----                      | -----                                         | -----
+ Bitwise AND                | `n & 1`                                       | BitAnd
+ -----                      | -----                                         | -----
+ Bitwise exclusive OR       | `n ^ 1`                                       | BitXor
+ -----                      | -----                                         | -----
+ Bitwise OR                 | `n | 1`                                       | BitOr
+ -----                      | -----                                         | -----
+ Less than                  | `n < 1`                                       | std::cmp::PartialOrd
+ Less than or equal         | `n <= 1`                                      | std::cmp::PartialOrd
+ Greater than               | `n > 1`                                       | std::cmp::PartialOrd
+ Greater than or equal      | `n >= 1`                                      | std::cmp::PartialOrd
+ Equal                      | `n == 1`                                      | std::cmp::PartialEq
+ Not equal                  | `n != 1`                                      | std::cmp::PartialEq
+ -----                      | -----                                         | -----
+ Logical AND                | `x.ok && y.ok`                                | -
+ -----                      | -----                                         | -----
+ Logical OR                 | `x.ok || backup.ok`                           | -
+ -----                      | -----                                         | -----
+ End-exclusive range        | `start .. stop`                               | -
+ End-inclusive range        | `start ..= stop`                              | -
+ -----                      | -----                                         | -----
+ Assignment                 | `x = val`                                     | -
+ Compound assignment        | `x *= 1`                                      | MulAssign
+ ^                          | `x /= 1`                                      | DivAssign
+ ^                          | `x %= 1`                                      | RemAssign
+ ^                          | `x += 1`                                      | AddAssign
+ ^                          | `x -= 1`                                      | SubAssign
+ ^                          | `x <<= 1`                                     | ShlAssign
+ ^                          | `x >>= 1`                                     | ShrAssign
+ ^                          | `x &= 1`                                      | BitAndAssign
+ ^                          | `x ^= 1`                                      | BitXorAssign
+ ^                          | `x |= 1`                                      | BitOrAssign
+ -----                      | -----                                         | -----
+ Closure                    | `|x, y| x + y`                                | -
 
 - 연결가능한 대부분의 연산자는 왼쪽결합이다.(`a-b-c` = `(a-b)-c` != `a-(b-c)`
 - compare, assign, range(`..`, `..=`) 연산자는 연결해 쓸 수 없다. (`a=b=c` 사용불가)
@@ -723,6 +811,7 @@ let sqrt = 'outer: loop {
 ### Onward
 
 
+-----
 ## 7. Error Handling                             
 - Result: 프로그램 외부에 의한 문제를 표현; 잘못된 입력, 네트워크 중단, 권한 문제
 - 패닉: 절대로 발생해서는 안되는 오류
@@ -857,6 +946,7 @@ pub struct JsonError {
 - 러스트는 Result값의 사용여부를 확인한다.
 
 
+-----
 ## 8. Crates and Modules                           
 - 프로그램이 커지면 구조화가 필요하다. -> crates & modules
 
@@ -1089,68 +1179,280 @@ pub struct Fern {
 - [travis CI](travis-ci.org)
 - README.md 자동 생성:  `cargo install cargo-readme`
 
-now
+-----
 ## 9. Structs
+- 3 types
+    + Named-Field Struct
+    + Tuple-like Struct
+    + Unit-like Struct
+- type name: CamelCase
+- field/method name: snake_case
 
 ### Named-Field Structs
+- struct표현식 및 축약표기법
+    ```rust
+    struct GrayscaleMap {
+        pixels: Vec<u8>,
+        size: (usize, usize)
+    }
+    let image = GrayscaleMap {
+        pixels: vec![0; width * height],
+        size: (width, height)
+    };
+    let image2 = GrayscaleMap { pixels, size };
+    ```
+- 필드 접근시 `.`연산자
+- 기본 비공개, 공개할 아이템마다 `pub` 필요
+    + String, Vec등은 필드가 비공개이므로 스트럭트 표현식 사용 불가
+    + 비공개 필드있는 경우 `Vec::new()`와 같은 타입 연관 메소드 사용 필요
+- 다른 스트럭트를 사용한 초기화
+    ```rust
+    fn chop(b: Broom) -> (Broom, Broom) {
+        // Initialize `broom1` mostly from `b`, changing only `height`. Since
+        // `String` is not `Copy`, `broom1` takes ownership of `b`'s name.
+        let mut broom1 = Broom { height: b.height / 2, .. b };
+        // Initialize `broom2` mostly from `broom1`. Since `String` is not
+        // `Copy`, we must clone `name` explicitly.
+        let mut broom2 = Broom { name: broom1.name.clone(), .. broom1 };
+        ...
+    }
+    ```
+    + 주의: `..EXPR` 에서 non-copy type사용시 move 발생
 
 ### Tuple-Like Structs
+- `struct Bounds(usize, usize);`
+- `let image_bounds = Bounds(1024, 768);`: tuple형 struct초기화인데 함수처럼 보인다.
+    + 실제로 해당 타입정의시 생성자 함수 `fn Bounds(elem0: usize, elem1: usize) -> Bounds { ... }`가 암묵적으로 정의된다.
+- 구성요소가 하나인 튜플형 스트럭트로 newtype 정의하여 엄격한 타입검사를 활용할 수 있다.
 
 ### Unit-Like Structs
+- 요소를 갖지 않는 struct type, 하나의 값만 있는 타입
+- `()` 유닛 타입과 동일하게 메모리 차지하지 않는다.
+- `..` = `RangeFull`
 
 ### Struct Layout
+- C/C++와 달리 스트럭트 필드나 요소의 순서 배치에 대한 규정이 없다.
+- rustc가 알아서 결정하며 바뀔수 있다.
+- `#[repr(C)]` 애트리뷰트로 C/C++방식으로 배치가능
 
 ### Defining Methods with impl
+- C++ class 와 달리 struct정의 안이 아닌 별도의 impl 블록
+- impl 블록안에 정의된 함수: 연관 함수 <-> 자유 함수
+- 보통 `&self` 또는 `&mut self`, `self`를 인자로 받는다.
+    + `self` 인자로 받는 함수는 `split` 함수처럼 self의 소유권을 받아 소모
+- `Box<Self>`, `Rc<Self>`, `Arc<Self>`등 스마트 포인터 인자 사용 가능
 
 #### Passing Self as a Box, Rc, or Arc
 
 #### Type-Associated Functions
+- 타입연관함수: impl블록 안에 있으나 self인수를 받지 않는 함수
+- `Vec::new`
 
 ### Associated Consts
+- 연관상수: 타입 그자체와 연관된 값
+- 원래 타입외의 임의의 type일 수 있다.
 
 ### Generic Structs
+- `struct Queue<T> {...}`
+- `<T>`: 타입 매개변수 T
+    + 임의의 요소 타입 T에 대하여
+- `impl<T> Queue<T>`: 임의의 타입 T에 대해 `Queue<T>`와 사용가능한 연관함수는 다음과 같다.
+    + `Self`: 자신의 대상 타입
+- enum도 유사
 
 ### Structs with Lifetime Parameters
+- 스트럭트 타입이 레퍼런스를 갖는 경우 반드시 해당 레퍼런스의 수명을 지정해야 한다.
+- `Extrema<'elf>`: 수명 `'elf`를 갖는 `Extrema`
+- 인수가 하나인 경우 수명후보가 하나 뿐이므로 생략가능
+
+### Generic Structs with Constant parameter
+- `struct Polynomial<const N: usize> {...}`
+- `impl<const N: usize> Polynomial<N>`
+- generic parameter 순서: 수명매개변수, 타입, const 순
+    + `struct A<'a, T, const N:usize> {...}`
+- 현재, 대부분의 경우 단순 리터럴외에 표현식은 적용 불가 
 
 ### Deriving Common Traits for Struct Types
+- `Copy`, `Clone`, `Debug`, `PartialEq`: 필드가 해당 trait구현시 `#[derive(Copy, Clone)]`같은 애트리뷰트 추가로 자동 구현 가능하다.
 
 ### Interior Mutability
+- 내부가변성: 변경할 수 없는 값안에서 일부 데이터를 변경하고 싶은 경우
+- `Cell<T>`: `get`함수는 T를 반환하므로 Copy 트레이트 구현한 경우만 동작 가능
+    + `Cell::new(value)`, `cell.get()`, `cell.set(value)` 
+- `RefCell<T>`: File같이 Copy불가한 경우 T값의 레퍼런스를 빌려올수 있다.
+    + `RefCell::new(value)`, `ref_cell.borrow()`, `ref_cell.borrow_mut()`, `ref_cell.try_borrow()`, `ref_cell.try_borrow_mut()`
+- 일반적인 경우 컴파일 시점에 레퍼런스 검사가 이루어지나 RefCell은 실행시점 검사
+- 셀은 사용하기 쉽지만 스레드 안전성이 없다.
+    + => `Mutex<T>`, Atomics, 전역변수
 
+
+-----
 ## 10. Enums and Patterns
+- `enum Ordering {...}`
+    + aka. sum type, discriminated union, algebraic data type
 
 ### Enums
+- enum variant는 C/C++와 달리 데이터를 가질수 있고 서로 다른 데이터 타입도 지원
+- C style enum은 수용가능한 가장 작은 크기의 기본 제공 정수 타입을 사용
+    + C style enum은 정수로 캐스팅 가능, 반대는 불가
+    + 메모리 표현 재정의가능: `#[repr(i16)]`
+- enum도 struct처럼 impl코드 블럭으로 메서드 정의 가능
+
+```rust
+enum HttpStatus {
+    Ok = 200,       // integer생략 가능
+    NotModified = 304,
+    NotFound = 404,
+    ...
+}
+```
 
 #### Enums with Data
+- 3 types of enum variants
+    + C-style variants
+    + tuple variants: `enum RoughTime { InThePast(TimeUnit, u32), JustNow, InTheFuture(TimeUnit, u32), }`
+    + struct variants: `enum Shape { Sphere { center: Point3d, radius: f32 }, Cuboid { corner1: Point3d, corner2: Point3d }, }`
+    + 각각 unit struct, tuple struct, named field struct에 대응
+- 하나의 enum type이 세종류의 variants를 모두 가질 수 있다.
 
 #### Enums in Memory
+- 작은 integer tag + 가장큰 variants의 필드를 모두 담을 수 있는 메모리
+- 러스트는 최적화를 위해 enum layout을 임의의로 변경할 수 있다.
 
 #### Rich Data Structures Using Enums
+```rust
+use std::collections::HashMap;
+enum Json {
+    Null,
+    Boolean(bool),
+    Number(f64),
+    String(String),
+    Array(Vec<Json>),
+    Object(Box<HashMap<String, Json>>),
+}
+```
+- `Box<HashMap>`으로 heap에 할당된 포인터만 저장하여 enum 크기를 줄일수 있다.
 
 #### Generic Enums
+- `enum Option<T> { None, Some(T), }`
+- `enum Result<T, E> { Ok(T), Err(E), }`
+- `T`가 레퍼런스거나 포인터인 경우 실제 내부 구현은 Option을 0값을 None에 매핑하여 1 word로 표현한다.
+    + 러스트의 타입시스템은 Some(T)를 확인하도록 요구하므로 null pointer deref는 발생하지 않는다.
 
 ### Patterns
+- enum안의 데이터에 접근하는 유일하고 안전한 방법은 패터을 쓰는 것이다.
+- `match`는 패터매칭을 수행한다.
+    + 표현식은 값을 생산하고 패턴은 값을 소비한다.
+    + Expressions produce values; patterns consume values.
+
+ Pattern type               | Example                                                                                           | Notes
+ -------------------------- | ------------------------------------------------------------------------------------------------- | -----
+ Literal                    | `100`, `"name"`                                                                                   | Matches an exact value; the name of a const is also allowed
+ Range                      | `0 ..= 100`, `'a' ..= 'k'`                                                                        | Matches any value in range, including the end value
+ Wildcard                   | `_`                                                                                               | Matches any value and ignores it
+ Variable                   | `name`, `mut count`                                                                               | Like _ but moves or copies the value into a new local variable
+ ref variable               | `ref field`,  `ref mut field`                                                                     | Borrows a reference to the matched value instead of moving or copying it
+ Binding with subpattern    | `val @ 0 ..= 99`, `ref circle @ Shape::Circle { .. }`                                             | Matches the pattern to the right of @, using the variable name to the left
+ Enum pattern               | `Some(value)`, `None`, `Pet::Orca`                                                                | -
+ Tuple pattern              | `(key, value)`, `(r, g, b)`                                                                       | -
+ Array pattern              | `[a, b, c, d, e, f, g]`, `[heading, carom, correction]`                                           | -
+ Slice pattern              | `[first, second]`, `[first, _, third]`,  `[first, .., nth]`,  `[]`                                | -
+ Struct pattern             | `Color(r, g, b)`, `Point { x, y }`, `Card { suit: Clubs, rank: n }`, `Account { id, name, .. }`   | -
+ Reference                  | `&value`, `&(k, v)`                                                                               | Matches only reference values
+ Multiple patterns          | `'a' | 'A'`                                                                                       | In refutable patterns only (match, if let, while let)
+ Guard expression           | `x if x * x <= r2`                                                                                | In match only (not valid in let, etc.)
 
 #### Literals, Variables, and Wildcards in Patterns
+- 범용 패턴: 어떤 값과도 매칭될 수 있어 switch case의 default와 유사하다.
+    + 값이 필요하면 상기 패턴 테이블의 variable을 사용
+    + 값이 필요없으면 상기 패턴 테이블의 wild card(`_`) 사용
 
 #### Tuple and Struct Patterns
+- tuple: 하나의 match에서 여러 데이터를 다루고자 할 때
+- struct: 각 필드에 대한 서브패턴 사용 가능
+    + 관심있는 필드이외에는 `..`을 사용하여 나머지 필드 무시가능
 
 #### Array and Slice Patterns
+- 배열 패턴은 값을 필터링하거나 위치에 따라 의미가 다른 경우에 유용
+- 슬라이스 패턴에서 `..`는 여러 요소 매칭
 
 #### Reference Patterns
+- `ref var` 패턴은 매칭 값의 일부를 빌려오고, `&var`는 레퍼런스를 매칭한다.
+- 패턴과 표현식은 원래 반대관계이다. 표현식의 `&`는 레퍼런스를 생성하고 패턴의 `&`는 레퍼런스를 매칭한다.
 
 #### Match Guards
+- 만드시 만족해야 하는 추가 조건
+```rust
+match point_to_hex(click) {
+    None => Err("That's not a game space."),
+    Some(hex) if hex == current_hex => Err("You are already there! You must click somewhere else"),
+    Some(hex) => Ok(hex)
+}
+```
 
 #### Matching Multiple Possibilities
+- `pat1 | pat2` 형태
+- `0 ..= 9`
+    + 현재 `0..9`와 같이 끝이 포함되지 않거나 `..`같은 무제한 범위는 패터으로 쓸수 없다.
 
 #### Binding with @ Patterns
+- `rect @ Shape::Rect(..) => { optimized_paint(&rect) }`
+- `match chars.next() { Some(digit @ '0'..='9') => read_number(digit, chars), ...  },`
 
 #### Where Patterns Are Allowed
+- match 표현식 뿐 아니라 식별자 대신 사용 가능 
+- 러스트는 패턴을 만나면 패턴 매칭을 수행하여 값을 분해한다
+    + 유사: JS의 destructuring, Python의 unpacking
+- Irrefutable patterns
+    + match와 달리 반드시 매칭되는 패턴 사용처
+    + let 뒤: `let Track { album, track_number, title, .. } = song;`
+    + 함수 인수안: `fn distance_to((x, y): (f64, f64)) -> f64 { ... }`
+    + for 뒤: `for (id, document) in &cache_map { ... }`
+    + 클로저 인수안: `let sum = numbers.fold(0, |a, &num| a + num);`
+- Refutable patterns
+    + match 표현식
+    + if let, while let 표현식
 
 #### Populating a Binary Tree
+```rust
+// An ordered collection of `T`s.
+enum BinaryTree<T> {
+    Empty,
+    NonEmpty(Box<TreeNode<T>>),
+}
+// A part of a BinaryTree.
+struct TreeNode<T> {
+	element: T,
+    left: BinaryTree<T>,
+    right: BinaryTree<T>,
+}
+
+impl<T: Ord> BinaryTree<T> {
+    fn add(&mut self, value: T) {
+        match *self {
+            BinaryTree::Empty => {
+                *self = BinaryTree::NonEmpty(Box::new(TreeNode { element: value, left: BinaryTree::Empty, right: BinaryTree::Empty, }))
+            }
+            BinaryTree::NonEmpty(ref mut node) => {
+                if value <= node.element {
+                    node.left.add(value);
+                } else {
+                    node.right.add(value);
+                }
+            }
+        }
+    }
+}
+```
 
 ### The Big Picture
+- enum은 값의 후보가 여럿일때 사용한다.
+- enum은 유연성이 제한되어 최종 사용자가 variant를 추가하여 확장할 수 없다.
+	+ variant 추가는 enum선언을 변경해야 하고 이경우 match표현식을 전부 찾아서 새로운 variant에 대한 처리 갈래(arm)을 추가해야 한다.
+- 유연성이 더 요구되는 경우 trait를 사용할 수 있다.
 
 
+-----
 ## 11. Traits and Generics                           
 
 ### Using Traits
@@ -1190,6 +1492,8 @@ now
 ### Traits as a Foundation
 
 
+now
+-----
 ## 12. Operator Overloading                          
 
 ### Arithmetic and Bitwise Operators
@@ -1209,6 +1513,7 @@ now
 ### Other Operators
 
 
+-----
 ## 13. Utility Traits                              
 
 ### Drop
@@ -1236,6 +1541,7 @@ now
 ### Borrow and ToOwned at Work: The Humble Cow
 
 
+-----
 ## 14. Closures                                
 
 ### Capturing Variables
@@ -1263,6 +1569,7 @@ now
 ### Using Closures Effectively
 
 
+-----
 ## 15. Iterators
 
 ### The Iterator and IntoIterator Traits
@@ -1348,6 +1655,7 @@ now
 ### Implementing Your Own Iterators
 
 
+-----
 ## 16. Collections
 
 ### Overview
@@ -1399,6 +1707,7 @@ now
 ### Beyond the Standard Collections
 
 
+-----
 ## 17. Strings and Text
 
 ### Some Unicode Background
@@ -1488,6 +1797,7 @@ now
 #### The unicode-normalization Crate
 
 
+-----
 ## 18. Input and Output                            
 
 ### Readers and Writers
@@ -1525,6 +1835,7 @@ now
 ### Networking
 
 
+-----
 ## 19. Concurrency                              
 
 ### Fork-Join Parallelism
@@ -1582,6 +1893,7 @@ now
 ### What Hacking Concurrent Code in Rust Is Like
 
 
+-----
 ## 20. Asynchronous Programming                       
 
 ### From Synchronous to Asynchronous
@@ -1647,6 +1959,7 @@ now
 ### When Is Asynchronous Code Helpful?
 
 
+-----
 ## 21. Macros
 
 ### Macro Basics
@@ -1678,6 +1991,7 @@ now
 ### Beyond macro_rules!
 
 
+-----
 ## 22. Unsafe Code                              
 
 ### Unsafe from What?
@@ -1719,6 +2033,7 @@ now
 ### Borrowing Unions
 
 
+-----
 ## 23. Foreign Functions
 
 ### Finding Common Data Representations
@@ -1734,6 +2049,7 @@ now
 ### Conclusion
 
 
+-----
 ## rust materials
 - Considering Rust
     + [Youtube](https://www.youtube.com/watch?v=DnT-LUQgc7s&t=1404s): 1H
