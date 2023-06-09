@@ -647,7 +647,7 @@ struct S<'a, 'b> {
  ^                          | `x >>= 1`                                     | ShrAssign
  ^                          | `x &= 1`                                      | BitAndAssign
  ^                          | `x ^= 1`                                      | BitXorAssign
- ^                          | `x |= 1`                                      | BitOrAssign
+ ^                          | `x \|= 1`                                      | BitOrAssign
  -----                      | -----                                         | -----
  Closure                    | `|x, y| x + y`                                | -
 
@@ -1075,7 +1075,7 @@ pub struct Fern {
  feature = "robots"             | The user-defined feature named "robots" is enabled (compiling with cargo build --feature robots or rustc --cfg feature='"robots"'). Features are declared in the [features] section of Cargo.toml.
  not(A)                         | A is not satisfied. To provide two different implementations of a function, mark one with #[cfg(X)] and the other with #[cfg(not(X))].
  all(A,B)                       | Both A and B are satisfied (the equivalent of &&).
- any(A,B)                       | Either A or B is satisfied (the equivalent of ||)
+ any(A,B)                       | Either A or B is satisfied (the equivalent of \|\|)
 
 - 대부분의 경우 개별 아이템 별 지정
 - 전체 지정시 맨위에 추가하고 `#` 대신  `#!` 사용
@@ -1359,7 +1359,7 @@ enum Json {
  Slice pattern              | `[first, second]`, `[first, _, third]`,  `[first, .., nth]`,  `[]`                                | -
  Struct pattern             | `Color(r, g, b)`, `Point { x, y }`, `Card { suit: Clubs, rank: n }`, `Account { id, name, .. }`   | -
  Reference                  | `&value`, `&(k, v)`                                                                               | Matches only reference values
- Multiple patterns          | `'a' | 'A'`                                                                                       | In refutable patterns only (match, if let, while let)
+ Multiple patterns          | `'a' \| 'A'`                                                                                      | In refutable patterns only (match, if let, while let)
  Guard expression           | `x if x * x <= r2`                                                                                | In match only (not valid in let, etc.)
 
 #### Literals, Variables, and Wildcards in Patterns
