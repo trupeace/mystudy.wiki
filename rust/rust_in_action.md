@@ -4,7 +4,10 @@
 - 2021
 - ISBN: 9781617294556
 
-![rust_pointers](rust_pointer.png)
+<!-- ![rust_pointers](rust_pointer.png) -->
+
+![rust_pointers](https://github.com/trupeace/mystudy/assets/4771446/acc08509-5866-4d4c-8c53-969014e158a0)
+
 
 ## 1 Introducing Rust
 ### 1.1 Where is Rust used?
