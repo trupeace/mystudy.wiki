@@ -568,7 +568,7 @@ struct S<'a, 'b> {
  
 ### Precedence and Associativity
 
-![expression_precedences](rust_expression_precedences.png)
+![rust_expression_precedences](https://github.com/trupeace/mystudy/assets/4771446/8649602e-a607-4b8e-a643-c871158fa2fd)
 
  Expression type            | Example                                       | Related traits
  -------------------------- | --------------------------------------------- | ----------------
