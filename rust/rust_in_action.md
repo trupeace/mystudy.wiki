@@ -11,44 +11,100 @@
 
 ## 1 Introducing Rust
 ### 1.1 Where is Rust used?
+- chrome OS의 `crosvm` component
+- 구글의 신규 운영체제 `Fuchsia`
+
 ### 1.2 Advocating for Rust at work
+- `cargo fuzz`를 사용한 취약점 분석 결과
+    + 러스트의 다양한 런타임 검사를 통해 문제를 포찱하고 통제된 패닉 생성
+    + GC가 없고 보안이 중요한 상황에서 탁월하다.
+- 2017년 기준 러스트가 비교적 작은 프로젝트에서 기술적 도전을 극복하고자 엔지니어들에 의해 bottom-up 방식으로 채택되었다.
+
 ### 1.3 A taste of the language
-Cheating your way to "Hello, world!"
-Your first Rust program
+- Cheating your way to "Hello, world!" -> `cargo new hello`
+    + `cargo`: 빌드시스템 패키지 관리자
+    + `Cargo.toml`, `Cargo.lock`: 의존성 지정
+- Your first Rust program
+    + macro(`println!`)를 사용하여 boiler plate code 감소
+
 ### 1.4 Downloading the book’s source code
+- [rust-in-action-git](https://github.com/rust-in-action/code.git)
+
 ### 1.5 What does Rust look and feel like?
+- Haskell, Java같은 풍부한 표현력의 고수준 언어
+- Bare-metal수준의 성능
+- 조건부 컴파일
+    ```rust
+    // code 내
+    pub fn foo() {
+        if cfg!(debug_assertions) {
+            ...
+        }
+    }
+
+    #[cfg(not(target_os = "windows"))]
+    const USAGE: &str = "Usage:...";
+    ```
+
 ### 1.6 What is Rust?
-Goal of Rust: Safety
-Goal of Rust: Productivity
-Goal of Rust: Control
+- 컴파일 시에 잘못된 데이터 접근을 방지하는 능력에서 다른 언어와 차이
+- 커뮤니티 내 상호 작용: code of conduct [eng](https://www.rust-lang.org/policies/code-of-conduct) [kor](https://gist.github.com/lifthrasiir/baaf1897ba96ddfccec4)
+
+- Goal of Rust: Safety
+    + Dangling pointer, data race, buffer overflow, iterator invalidation이 없다.
+    + 두려움 없는 동시성(Fearless Concurrency)
+- Goal of Rust: Productivity
+    + assign문(`a=b`) 는 `()`를 return하므로 `a=b=c`가 불가능
+    + generics, pattern matching, clousure, 정교한(sophisticated) data type
+- Goal of Rust: Control
+    + 메모리 배치, 접근 패턴 제어 가능
+    + 무비용 추상화(zero cost abstraction)
+    + 러스트의 원칙: 1. 안정성, 2. 기본적인 데이터 불변성, 3. 강력한 컴파일시점 검사를 통한 안정성에 대한 무비용 추상화
+
 ### 1.7 Rust’s big features
-Performance
-Concurrency
-Memory efficiency
+러스트의 3가지 원칙에서 오는 3가지 특징
+- Performance
+    + GC에 의존하지 않고 컴파일러가 안전성 문제 해결
+    + 캐시친화적인 데이터 구조 제공, cargo 패키지 관리자, 기본적인 메소드 동작은 정적 디스패치(trait object는 동적 디스패치)
+- Concurrency
+    + 두려움 없는 동시성
+- Memory efficiency
+    + 고정 크기 구조체 + 부하가 최소화된 고차원 구조(iterator, generics)
+
 ### 1.8 Downsides of Rust
-Cyclic data structures
-Compile times
-Strictness
-Size of the language
-Hype
+- Cyclic data structures: 순환 구조의 데이터 모델링(예: double linked liist)이 어렵다.
+- Compile times: 컴파일 단위가 전체 패키지이므로 느리다.
+- Strictness: 모든 것이 정확하게 맞지 않으면 컴파일되지 않는다. 대신 실행전 실패가 실행시 충돌을 줄여준다.
+- Size of the language: 풍부한 타입 시스템, 많은 키워드, 다양한 기능등 학습 곡선이 가파르다.
+- Hype(과대광고)
+
 ### 1.9 TLS security case studies
-Heartbleed
-`Goto fail;`
+- Heartbleed: 2014년에 보고된 버퍼의 부정확한 재사용으로 인한 버그
+    + 러스트도 논리적 오류로 부터 사용자를 보호하지는 못한다.
+- `Goto fail;`: 2013년 보고된 버그로 인증 과정을 건너뛰어 동작한 버그
+    + 러스트가 문법오류(중괄호 없는 논리 검사, 사용되지 않는 코드)등에 경고를 하므로 디버깅에 도움이 된다.
+
 ### 1.10 Where does Rust fit best?
-Command-line utilities
-Data processing
-Extending
-applications
-Resource-constrained environments
-Server-side applications
-Desktop applications
-Desktop
-Mobile
-Web
-Systems
-programming
+- 러스트는 시스템 프로그래밍 언어로 설계되었음에도 여전히 범용 언어다.
+- Command-line utilities: 빠른 속도, 적은 메모리, 간편한 배포, 베어메탈 언어로 메모리를 효율적으로 사용
+- Data processing: 텍스트 처리, 데이터 변환에 탁월. 가장 빠른 정규식 엔진
+- Extending applications: 동적 언어 확장에 적합
+- Resource-constrained environments: 안전한 펌웨어 작성 가능
+- Server-side applications: DB, 검색 엔진 성능 향상 사례
+- Desktop applications
+- Desktop
+- Mobile
+- Web: wasm 표준 도입
+- Systems programming: Google Fuchsia, MS windows kernel 일부 재작성
+
 ### 1.11 Rust’s hidden feature: Its community
 ### 1.12 Rust phrase book
+- Empowering everyone
+- Blazingly fast
+- Fearless concurrency
+- No Rust 2.0: Rust is never backward-incompatible
+- Zero-cost abstractions
+
 
 # PART 1 RUST LANGUAGE DISTINCTIVES
 ## 2 Language foundations
